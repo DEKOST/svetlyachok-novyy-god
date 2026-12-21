@@ -317,6 +317,43 @@ h2 {
     opacity: 0.45;
   }
 
+.download-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.quality-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 230px;
+  padding: 12px;
+  background: rgba(9, 16, 38, 0.96);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-deep);
+  z-index: 5;
+}
+
+.quality-menu a {
+  display: block;
+  padding: 8px 12px;
+  color: var(--gold-300);
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.quality-menu a:hover {
+  background: rgba(255, 217, 122, 0.12);
+  color: var(--gold-200);
+}
+
 .video-actions {
   display: flex;
   gap: 12px;

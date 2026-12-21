@@ -4,3 +4,7 @@
 [[edge_functions]]
 path = "/dl"
 function = "download"
+
+[[edge_functions]]
+path = "/dl/info"
+function = "download"

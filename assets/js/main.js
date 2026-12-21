@@ -52,4 +52,50 @@
     }
   }
 
+  var DL_BASE = 'https://svetlyachok-novyy-god.netlify.app';
+  var dlToggle = document.getElementById('dl-toggle');
+  var qualityMenu = document.getElementById('quality-menu');
+  var qualityItems = null;
+
+  function formatSize(bytes) {
+    if (!bytes) return '';
+    var gb = bytes / 1000000000;
+    if (gb >= 1) return gb.toFixed(1).replace('.', ',') + ' ГБ';
+    return Math.round(bytes / 1000000) + ' МБ';
+  }
+
+  if (qualityMenu && dlToggle) {
+    fetch(DL_BASE + '/dl/info')
+      .then(function (r) { return r.json(); })
+      .then(function (list) { qualityItems = Array.isArray(list) ? list : []; })
+      .catch(function () { qualityItems = []; });
+
+    dlToggle.addEventListener('click', function (event) {
+      if (!qualityItems) return;
+      event.preventDefault();
+      if (!qualityMenu.hidden) {
+        qualityMenu.hidden = true;
+        return;
+      }
+      qualityMenu.innerHTML = '';
+      if (qualityItems.length === 0) {
+        window.location.href = dlToggle.getAttribute('href');
+        return;
+      }
+      qualityItems.forEach(function (item) {
+        var link = document.createElement('a');
+        link.href = DL_BASE + '/dl?q=' + item.key;
+        link.download = 'utrennik-21-12-2026.mp4';
+        link.textContent = item.label + (item.bytes ? ' — ' + formatSize(item.bytes) : '');
+        qualityMenu.appendChild(link);
+      });
+      qualityMenu.hidden = false;
+    });
+
+    document.addEventListener('click', function (event) {
+      if (qualityMenu.hidden) return;
+      if (event.target === dlToggle || qualityMenu.contains(event.target)) return;
+      qualityMenu.hidden = true;
+    });
+  }
 })();
