@@ -317,6 +317,15 @@ h2 {
     opacity: 0.45;
   }
 
+  .btn-download {
+    transition: none;
+  }
+
+  .btn-download:hover {
+    transform: none;
+  }
+}
+
 .quality-overlay {
   position: fixed;
   inset: 0;
@@ -468,13 +477,4 @@ h2 {
 
 .video-actions .btn-download {
   margin-top: 0;
-}
-
-.btn-download {
-    transition: none;
-  }
-
-  .btn-download:hover {
-    transform: none;
-  }
 }
