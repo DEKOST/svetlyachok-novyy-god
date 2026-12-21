@@ -57,7 +57,9 @@ export default async (request: Request) => {
   if (!url) return new Response("Video unavailable", { status: 404 });
 
   const range = request.headers.get("range");
-  const upstream = await fetch(url, range ? { headers: { Range: range } } : undefined);
+  const upstreamHeaders: Record<string, string> = { "User-Agent": UA };
+  if (range) upstreamHeaders["Range"] = range;
+  const upstream = await fetch(url, { headers: upstreamHeaders });
   if (!upstream.ok && upstream.status !== 206) return new Response("Upstream error", { status: 502 });
 
   const headers = new Headers();
