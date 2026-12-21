@@ -52,8 +52,11 @@
     }
   }
 
-  var DL_BASE = 'https://svetlyachok-novyy-god.netlify.app';
+  var DL_BASE = '';
   var dlToggle = document.getElementById('dl-toggle');
+  if (dlToggle && location.hostname.indexOf('github.io') !== -1) {
+    dlToggle.href = 'https://svetlyachok-novyy-god.netlify.app/dl';
+  }
   var qualityOverlay = document.getElementById('quality-overlay');
   var qualityList = document.getElementById('quality-list');
   var qualityClose = document.getElementById('quality-close');
