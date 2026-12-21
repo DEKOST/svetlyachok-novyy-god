@@ -43,10 +43,7 @@
       </div>
       <div class="video-actions">
         <a class="btn-download" href="https://vkvideo.ru/video-244413977_456239017" target="_blank" rel="noopener">Смотреть в ВК Видео</a>
-        <span class="download-wrap">
-          <a class="btn-download" id="dl-toggle" href="https://svetlyachok-novyy-god.netlify.app/dl" download="utrennik-21-12-2026.mp4">Скачать видео</a>
-          <div class="quality-menu" id="quality-menu" hidden></div>
-        </span>
+        <a class="btn-download" id="dl-toggle" href="https://svetlyachok-novyy-god.netlify.app/dl" download="utrennik-21-12-2026.mp4">Скачать видео</a>
       </div>
     </section>
 
@@ -62,6 +59,15 @@
       <p class="footer-note">Сделано с любовью и верой в чудо ✦</p>
     </footer>
   </main>
+
+  <div class="quality-overlay" id="quality-overlay" hidden>
+    <div class="quality-card" role="dialog" aria-modal="true" aria-labelledby="quality-title">
+      <h3 class="quality-title" id="quality-title">Выберите качество</h3>
+      <p class="quality-hint">Размер файла указан для каждого варианта</p>
+      <div class="quality-list" id="quality-list"></div>
+      <button class="quality-close" id="quality-close" type="button">Закрыть</button>
+    </div>
+  </div>
 
   <script src="assets/js/main.js"></script>
 </body>

@@ -2,6 +2,17 @@ const VIDEO = "-244413977_456239017";
 
 const PREFER = ["url2160", "url1440", "url1080", "url720", "url480", "url360", "url240", "url144"];
 
+const BADGES: Record<string, string> = {
+  url2160: "4K",
+  url1440: "2K",
+  url1080: "FHD",
+  url720: "HD",
+  url480: "480",
+  url360: "360",
+  url240: "240",
+  url144: "144",
+};
+
 const LABELS: Record<string, string> = {
   url2160: "4K (2160p)",
   url1440: "2K (1440p)",
@@ -97,11 +108,13 @@ export default async (request: Request) => {
   if (formats.length === 0) return new Response("Video unavailable", { status: 404 });
 
   if (isInfo) {
-    const list: { key: string; label: string; bytes: number }[] = [];
+    const single = formats.length === 1;
+    const list: { key: string; label: string; badge: string; bytes: number }[] = [];
     for (const format of formats) {
       list.push({
         key: format.key,
-        label: LABELS[format.key] || "Доступное качество",
+        label: single ? "Оригинальное качество (4K)" : LABELS[format.key] || "Доступное качество",
+        badge: single ? "4K" : BADGES[format.key] || "HD",
         bytes: await sizeOf(format.url),
       });
     }

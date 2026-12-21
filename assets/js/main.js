@@ -54,7 +54,9 @@
 
   var DL_BASE = 'https://svetlyachok-novyy-god.netlify.app';
   var dlToggle = document.getElementById('dl-toggle');
-  var qualityMenu = document.getElementById('quality-menu');
+  var qualityOverlay = document.getElementById('quality-overlay');
+  var qualityList = document.getElementById('quality-list');
+  var qualityClose = document.getElementById('quality-close');
   var qualityItems = null;
 
   function formatSize(bytes) {
@@ -64,38 +66,67 @@
     return Math.round(bytes / 1000000) + ' МБ';
   }
 
-  if (qualityMenu && dlToggle) {
+  function buildQualityList() {
+    qualityList.innerHTML = '';
+    qualityItems.forEach(function (item) {
+      var option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'quality-option';
+
+      var badge = document.createElement('span');
+      badge.className = 'quality-badge';
+      badge.textContent = item.badge || 'HD';
+
+      var name = document.createElement('span');
+      name.className = 'quality-name';
+      name.textContent = item.label;
+
+      var size = document.createElement('span');
+      size.className = 'quality-size';
+      size.textContent = formatSize(item.bytes);
+
+      option.appendChild(badge);
+      option.appendChild(name);
+      option.appendChild(size);
+      option.addEventListener('click', function () {
+        window.location.href = DL_BASE + '/dl?q=' + item.key;
+        qualityOverlay.hidden = true;
+      });
+      qualityList.appendChild(option);
+    });
+  }
+
+  function openQualityOverlay() {
+    if (!qualityItems || qualityItems.length === 0) {
+      window.location.href = dlToggle.getAttribute('href');
+      return;
+    }
+    buildQualityList();
+    qualityOverlay.hidden = false;
+    qualityClose.focus();
+  }
+
+  if (qualityOverlay && dlToggle && qualityList && qualityClose) {
     fetch(DL_BASE + '/dl/info')
       .then(function (r) { return r.json(); })
       .then(function (list) { qualityItems = Array.isArray(list) ? list : []; })
       .catch(function () { qualityItems = []; });
 
     dlToggle.addEventListener('click', function (event) {
-      if (!qualityItems) return;
       event.preventDefault();
-      if (!qualityMenu.hidden) {
-        qualityMenu.hidden = true;
-        return;
-      }
-      qualityMenu.innerHTML = '';
-      if (qualityItems.length === 0) {
-        window.location.href = dlToggle.getAttribute('href');
-        return;
-      }
-      qualityItems.forEach(function (item) {
-        var link = document.createElement('a');
-        link.href = DL_BASE + '/dl?q=' + item.key;
-        link.download = 'utrennik-21-12-2026.mp4';
-        link.textContent = item.label + (item.bytes ? ' — ' + formatSize(item.bytes) : '');
-        qualityMenu.appendChild(link);
-      });
-      qualityMenu.hidden = false;
+      openQualityOverlay();
     });
 
-    document.addEventListener('click', function (event) {
-      if (qualityMenu.hidden) return;
-      if (event.target === dlToggle || qualityMenu.contains(event.target)) return;
-      qualityMenu.hidden = true;
+    qualityClose.addEventListener('click', function () {
+      qualityOverlay.hidden = true;
+    });
+
+    qualityOverlay.addEventListener('click', function (event) {
+      if (event.target === qualityOverlay) qualityOverlay.hidden = true;
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !qualityOverlay.hidden) qualityOverlay.hidden = true;
     });
   }
 })();
