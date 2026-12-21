@@ -80,10 +80,8 @@ async function sizeOf(url) {
   return 0;
 }
 
-export async function onRequest(context) {
-  const request = context.request;
-  const requestUrl = new URL(request.url);
-  const isInfo = requestUrl.pathname === "/dl/info";
+async function handleDl(request, url) {
+  const isInfo = url.pathname === "/dl/info";
 
   const body = new URLSearchParams({ act: "show", video: VIDEO, al: "1" });
   const apiResponse = await fetch("https://vk.com/al_video.php", {
@@ -102,8 +100,8 @@ export async function onRequest(context) {
   let formats = data ? collectFormats(data) : [];
   if (formats.length === 0) {
     const matches = JSON.stringify(json).match(/https:\/\/vkvd[^"\\]+/g) || [];
-    const url = matches.find((u) => !u.includes(".m3u8") && !u.includes(".mpd")) || matches[0] || "";
-    if (url) formats = [{ key: "auto", url }];
+    const found = matches.find((u) => !u.includes(".m3u8") && !u.includes(".mpd")) || matches[0] || "";
+    if (found) formats = [{ key: "auto", url: found }];
   }
   if (formats.length === 0) return new Response("Video unavailable", { status: 404 });
 
@@ -124,7 +122,7 @@ export async function onRequest(context) {
     });
   }
 
-  const wanted = requestUrl.searchParams.get("q");
+  const wanted = url.searchParams.get("q");
   let selected = "";
   if (wanted) {
     const exact = formats.find((f) => f.key === wanted || f.key === "url" + wanted);
@@ -150,3 +148,13 @@ export async function onRequest(context) {
   }
   return new Response(upstream.body, { status: upstream.status, headers });
 }
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/dl" || url.pathname === "/dl/info") {
+      return handleDl(request, url);
+    }
+    return env.ASSETS.fetch(request);
+  },
+};
