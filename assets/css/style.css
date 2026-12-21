@@ -294,7 +294,36 @@ h2 {
     padding-top: var(--space-4);
   }
 
-  .panel {
+.photos {
+  text-align: center;
+}
+
+.photos p {
+  margin: 0 0 var(--space-3);
+}
+
+.btn-upload {
+  display: inline-block;
+  padding: 12px 28px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--gold-300);
+  border: 1px solid var(--gold-400);
+  border-radius: var(--radius-pill);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.btn-upload:hover {
+  background: rgba(255, 217, 122, 0.12);
+  color: var(--gold-200);
+}
+
+.btn-upload:focus-visible {
+  outline: 3px solid var(--gold-200);
+  outline-offset: 3px;
+}
+
+.panel {
     padding: var(--space-3);
   }
 }
