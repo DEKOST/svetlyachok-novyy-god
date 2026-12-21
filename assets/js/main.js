@@ -51,4 +51,13 @@
       fireflies.appendChild(fly);
     }
   }
+
+  var copyLinks = document.querySelectorAll('[data-copy]');
+  Array.prototype.forEach.call(copyLinks, function (el) {
+    el.addEventListener('click', function () {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(el.getAttribute('data-copy')).catch(function () {});
+      }
+    });
+  });
 })();

@@ -317,7 +317,19 @@ h2 {
     opacity: 0.45;
   }
 
-  .btn-download {
+.video-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+
+.video-actions .btn-download {
+  margin-top: 0;
+}
+
+.btn-download {
     transition: none;
   }
 
