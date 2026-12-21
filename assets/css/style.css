@@ -1,0 +1,327 @@
+:root {
+  --night-950: #060b1d;
+  --night-900: #0a1230;
+  --night-800: #101c42;
+  --gold-200: #ffe9b3;
+  --gold-300: #ffd97a;
+  --gold-400: #f2c25c;
+  --gold-600: #d9a437;
+  --text: #f7f4ec;
+  --text-muted: #ccd4e8;
+  --panel-bg: rgba(9, 16, 38, 0.62);
+  --panel-border: rgba(255, 217, 122, 0.22);
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-deep: 0 20px 50px rgba(2, 6, 20, 0.55);
+  --font-display: "Playfair Display", "Times New Roman", Georgia, serif;
+  --font-body: "Open Sans", "Segoe UI", Tahoma, Arial, sans-serif;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --space-8: 64px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--text);
+  background-color: var(--night-950);
+  background-image:
+    radial-gradient(1200px 600px at 50% -10%, rgba(38, 62, 140, 0.5), transparent 60%),
+    radial-gradient(900px 500px at 85% 110%, rgba(120, 30, 60, 0.28), transparent 60%),
+    linear-gradient(180deg, var(--night-900), var(--night-950));
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.slide.is-active {
+  opacity: 1;
+}
+
+.scene-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 11, 29, 0.78) 0%, rgba(6, 11, 29, 0.5) 45%, rgba(6, 11, 29, 0.85) 100%);
+}
+
+.fx-snow,
+.fx-fireflies {
+  position: absolute;
+  inset: 0;
+}
+
+.flake {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snow-fall {
+  0% {
+    transform: translate3d(var(--drift, 0px), -10vh, 0);
+  }
+  100% {
+    transform: translate3d(calc(var(--drift, 0px) * -1), 110vh, 0);
+  }
+}
+
+.fly {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--gold-300);
+  box-shadow: 0 0 12px 4px rgba(255, 214, 122, 0.5);
+  animation-name: fly-flicker, fly-drift;
+  animation-timing-function: ease-in-out, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  animation-direction: normal, alternate;
+}
+
+@keyframes fly-flicker {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes fly-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--dx, 24px), var(--dy, -28px), 0);
+  }
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  width: min(760px, 100% - 32px);
+  margin: 0 auto;
+  padding: var(--space-8) 0 var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.hero {
+  text-align: center;
+}
+
+.hero-kicker {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+
+.hero-title {
+  margin: var(--space-2) 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 7vw, 4.25rem);
+  line-height: 1.08;
+  background: linear-gradient(180deg, #fff8e8 10%, var(--gold-300) 65%, var(--gold-600) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(255, 214, 122, 0.28));
+}
+
+.hero-date {
+  margin: 0;
+  font-size: 1.125rem;
+  color: var(--text-muted);
+}
+
+.hero-divider {
+  margin: var(--space-3) 0 0;
+  color: var(--gold-400);
+  font-size: 1.1rem;
+  letter-spacing: 0.4em;
+}
+
+h2 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1.2;
+  text-align: center;
+  color: var(--gold-300);
+}
+
+.video {
+  text-align: center;
+}
+
+.video-frame {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  background: #000;
+  box-shadow: var(--shadow-deep);
+}
+
+.video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.btn-download {
+  display: inline-block;
+  margin-top: var(--space-3);
+  padding: 14px 36px;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  color: #2a1d04;
+  background: linear-gradient(180deg, var(--gold-300), var(--gold-600));
+  border-radius: var(--radius-pill);
+  box-shadow: 0 12px 28px rgba(217, 164, 55, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-download:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(217, 164, 55, 0.45);
+}
+
+.btn-download:focus-visible {
+  outline: 3px solid var(--gold-200);
+  outline-offset: 3px;
+}
+
+.panel {
+  padding: var(--space-4);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-deep);
+}
+
+.story p {
+  margin: 0 0 var(--space-2);
+}
+
+.story p:last-child {
+  margin-bottom: 0;
+}
+
+.poem blockquote {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 3vw, 1.35rem);
+  line-height: 1.9;
+  color: var(--gold-200);
+}
+
+.wish p {
+  margin: 0;
+  text-align: center;
+  font-size: 1.125rem;
+}
+
+.footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: var(--space-3);
+}
+
+.footer p {
+  margin: 0 0 4px;
+}
+
+.footer-note {
+  color: var(--gold-400);
+}
+
+@media (max-width: 480px) {
+  .page {
+    gap: var(--space-4);
+    padding-top: var(--space-4);
+  }
+
+  .panel {
+    padding: var(--space-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .slide {
+    transition: none;
+  }
+
+  .fx-snow {
+    display: none;
+  }
+
+  .fly {
+    animation: none;
+    opacity: 0.45;
+  }
+
+  .btn-download {
+    transition: none;
+  }
+
+  .btn-download:hover {
+    transform: none;
+  }
+}
