@@ -20,7 +20,8 @@ export default async (request: Request) => {
   const json = await apiResponse.json();
   const payload = json?.payload;
   if (!Array.isArray(payload)) return new Response("VK API error", { status: 502 });
-  const opts = payload[payload.length - 1];
+  const inner = payload[payload.length - 1];
+  const opts = Array.isArray(inner) ? inner[inner.length - 1] : inner;
   const data = opts?.player?.params?.[0];
   if (!data) return new Response("Video data unavailable", { status: 502 });
 
