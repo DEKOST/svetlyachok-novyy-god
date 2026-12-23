@@ -1,0 +1,10 @@
+[Unit]
+Description=DS-12 video download proxy
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/node /var/www/ds-12/api/server.js
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

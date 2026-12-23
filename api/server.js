@@ -1,3 +1,6 @@
+const http = require("node:http");
+const { Readable } = require("node:stream");
+
 const VIDEO = "-244413977_456239017";
 
 const PREFER = ["url2160", "url1440", "url1080", "url720", "url480", "url360", "url240", "url144"];
@@ -80,21 +83,39 @@ async function sizeOf(url) {
   return 0;
 }
 
-async function handleDl(request, url) {
+function sendText(res, status, text) {
+  res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" });
+  res.end(text);
+}
+
+async function handleDl(req, res, url) {
   const isInfo = url.pathname === "/dl/info";
 
   const body = new URLSearchParams({ act: "show", video: VIDEO, al: "1" });
-  const apiResponse = await fetch("https://vk.com/al_video.php", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      "Referer": "https://vk.com/al_video.php",
-      "X-Requested-With": "XMLHttpRequest",
-      "User-Agent": UA,
-    },
-    body: body.toString(),
-  });
-  const json = await apiResponse.json();
+  let apiResponse;
+  try {
+    apiResponse = await fetch("https://vk.com/al_video.php", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Referer": "https://vk.com/al_video.php",
+        "X-Requested-With": "XMLHttpRequest",
+        "User-Agent": UA,
+      },
+      body: body.toString(),
+    });
+  } catch (e) {
+    sendText(res, 502, "Upstream error");
+    return;
+  }
+
+  let json;
+  try {
+    json = await apiResponse.json();
+  } catch (e) {
+    sendText(res, 502, "Upstream error");
+    return;
+  }
 
   const data = findPlayerData(json);
   let formats = data ? collectFormats(data) : [];
@@ -103,23 +124,23 @@ async function handleDl(request, url) {
     const found = matches.find((u) => !u.includes(".m3u8") && !u.includes(".mpd")) || matches[0] || "";
     if (found) formats = [{ key: "auto", url: found }];
   }
-  if (formats.length === 0) return new Response("Video unavailable", { status: 404 });
+  if (formats.length === 0) {
+    sendText(res, 404, "Video unavailable");
+    return;
+  }
 
   if (isInfo) {
     const single = formats.length === 1;
-    const list = [];
-    for (const format of formats) {
-      list.push({
-        key: format.key,
-        label: single ? "Оригинальное качество (4K)" : LABELS[format.key] || "Доступное качество",
-        badge: single ? "4K" : BADGES[format.key] || "HD",
-        bytes: await sizeOf(format.url),
-      });
-    }
-    return new Response(JSON.stringify(list), {
-      status: 200,
-      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
-    });
+    const sizes = await Promise.all(formats.map((f) => sizeOf(f.url)));
+    const list = formats.map((format, i) => ({
+      key: format.key,
+      label: single ? "Оригинальное качество (4K)" : LABELS[format.key] || "Доступное качество",
+      badge: single ? "4K" : BADGES[format.key] || "HD",
+      bytes: sizes[i],
+    }));
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+    res.end(JSON.stringify(list));
+    return;
   }
 
   const wanted = url.searchParams.get("q");
@@ -130,31 +151,48 @@ async function handleDl(request, url) {
   }
   if (!selected) selected = formats[0].url;
 
-  const range = request.headers.get("range");
+  const range = req.headers["range"];
   const upstreamHeaders = { "User-Agent": UA };
   if (range) upstreamHeaders["Range"] = range;
-  const upstream = await fetch(selected, { headers: upstreamHeaders });
-  if (!upstream.ok && upstream.status !== 206) return new Response("Upstream error", { status: 502 });
 
-  const headers = new Headers();
-  headers.set("Content-Type", upstream.headers.get("Content-Type") || "video/mp4");
-  headers.set("Content-Disposition", 'attachment; filename="utrennik-21-12-2026.mp4"');
-  headers.set("Accept-Ranges", "bytes");
+  let upstream;
+  try {
+    upstream = await fetch(selected, { headers: upstreamHeaders });
+  } catch (e) {
+    sendText(res, 502, "Upstream error");
+    return;
+  }
+  if (!upstream.ok && upstream.status !== 206) {
+    sendText(res, 502, "Upstream error");
+    return;
+  }
+
+  const headers = {
+    "Content-Type": upstream.headers.get("Content-Type") || "video/mp4",
+    "Content-Disposition": 'attachment; filename="utrennik-21-12-2026.mp4"',
+    "Accept-Ranges": "bytes",
+  };
   const length = upstream.headers.get("Content-Length");
-  if (length) headers.set("Content-Length", length);
+  if (length) headers["Content-Length"] = length;
   if (upstream.status === 206) {
     const cr = upstream.headers.get("Content-Range");
-    if (cr) headers.set("Content-Range", cr);
+    if (cr) headers["Content-Range"] = cr;
   }
-  return new Response(upstream.body, { status: upstream.status, headers });
+  res.writeHead(upstream.status, headers);
+  Readable.fromWeb(upstream.body).pipe(res);
 }
 
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname === "/dl" || url.pathname === "/dl/info") {
-      return handleDl(request, url);
-    }
-    return env.ASSETS.fetch(request);
-  },
-};
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, "http://" + (req.headers.host || "localhost"));
+  if (url.pathname === "/dl" || url.pathname === "/dl/info") {
+    handleDl(req, res, url).catch(() => {
+      if (!res.headersSent) sendText(res, 502, "Upstream error");
+    });
+    return;
+  }
+  sendText(res, 404, "Not found");
+});
+
+server.listen(3012, "127.0.0.1", () => {
+  console.log("DS-12 video download proxy listening on http://127.0.0.1:3012");
+});

@@ -54,9 +54,6 @@
 
   var DL_BASE = '';
   var dlToggle = document.getElementById('dl-toggle');
-  if (dlToggle && location.hostname.indexOf('github.io') !== -1) {
-    dlToggle.href = 'https://svetlyachok-novyy-god.netlify.app/dl';
-  }
   var qualityOverlay = document.getElementById('quality-overlay');
   var qualityList = document.getElementById('quality-list');
   var qualityClose = document.getElementById('quality-close');
@@ -99,21 +96,36 @@
     });
   }
 
-  function openQualityOverlay() {
-    if (!qualityItems || qualityItems.length === 0) {
-      window.location.href = dlToggle.getAttribute('href');
-      return;
+  var dlInfoPromise = null;
+
+  function loadQualityInfo() {
+    if (!dlInfoPromise) {
+      dlInfoPromise = fetch(DL_BASE + '/dl/info')
+        .then(function (r) { return r.json(); })
+        .then(function (list) { qualityItems = Array.isArray(list) ? list : []; })
+        .catch(function () { qualityItems = []; });
     }
+    return dlInfoPromise;
+  }
+
+  function showQualityOverlay() {
     buildQualityList();
     qualityOverlay.hidden = false;
     qualityClose.focus();
   }
 
+  function openQualityOverlay() {
+    loadQualityInfo().then(function () {
+      if (qualityItems && qualityItems.length > 0) {
+        showQualityOverlay();
+      } else {
+        window.location.href = dlToggle.getAttribute('href');
+      }
+    });
+  }
+
   if (qualityOverlay && dlToggle && qualityList && qualityClose) {
-    fetch(DL_BASE + '/dl/info')
-      .then(function (r) { return r.json(); })
-      .then(function (list) { qualityItems = Array.isArray(list) ? list : []; })
-      .catch(function () { qualityItems = []; });
+    loadQualityInfo();
 
     dlToggle.addEventListener('click', function (event) {
       event.preventDefault();
